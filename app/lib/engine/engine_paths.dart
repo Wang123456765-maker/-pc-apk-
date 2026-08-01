@@ -68,8 +68,13 @@ class PlatformEnginePaths implements EnginePaths {
     final yt = File(ytDlp);
     final ff = File(ffmpeg);
     if (!yt.existsSync() || !ff.existsSync()) {
+      if (Platform.isAndroid) {
+        throw StateError(
+          '当前设备缺少下载引擎。请使用 Windows 版，或按 scripts/fetch_engines_android.md 自行接入后重试',
+        );
+      }
       throw StateError(
-        '下载引擎缺失或无法执行，请重装应用或运行引擎获取脚本后重试',
+        '下载引擎缺失或无法执行，请运行 scripts/fetch_engines_windows.ps1 后重试',
       );
     }
   }
