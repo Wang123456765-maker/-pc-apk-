@@ -16,14 +16,18 @@ class PlatformEnginePaths implements EnginePaths {
   final String? _binDirOverride;
 
   String get _binDir {
-    if (_binDirOverride != null) return _binDirOverride!;
+    if (_binDirOverride != null) return _binDirOverride;
     // Prefer app-adjacent bin/ (dev: app/bin, release: next to executable).
-    final exeDir = File(Platform.resolvedExecutable).parent.path;
-    final besideExe = p.join(exeDir, 'bin');
-    if (Directory(besideExe).existsSync()) return besideExe;
-    final cwdBin = p.join(Directory.current.path, 'bin');
-    if (Directory(cwdBin).existsSync()) return cwdBin;
-    return besideExe;
+    final candidates = <String>[
+      p.join(File(Platform.resolvedExecutable).parent.path, 'bin'),
+      p.join(Directory.current.path, 'bin'),
+      // When cwd is repo root instead of app/
+      p.join(Directory.current.path, 'app', 'bin'),
+    ];
+    for (final dir in candidates) {
+      if (Directory(dir).existsSync()) return dir;
+    }
+    return candidates.first;
   }
 
   @override
