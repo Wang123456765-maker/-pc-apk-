@@ -242,6 +242,7 @@ class TaskManager extends ChangeNotifier {
     final formatSelector =
         matched.isEmpty ? 'bv*+ba/b' : matched.first.formatSelector;
 
+    String? completedPath;
     try {
       await for (final progress in _adapter.download(
         url: task.url,
@@ -250,7 +251,7 @@ class TaskManager extends ChangeNotifier {
         subtitles: task.downloadSubtitles,
         thumbnail: task.downloadThumbnail,
         cookiePath: _currentSettings.cookieFilePath,
-        onComplete: (_) {},
+        onComplete: (path) => completedPath = path,
       )) {
         if (_cancelRequested.contains(id)) {
           await _adapter.cancel();
@@ -278,6 +279,7 @@ class TaskManager extends ChangeNotifier {
       await _replace(latest.copyWith(
         status: TaskStatus.completed,
         progress: 100,
+        savePath: completedPath,
         clearError: true,
         updatedAt: DateTime.now().toUtc(),
       ));
