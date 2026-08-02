@@ -37,7 +37,8 @@ class FormatPickerSheet extends StatefulWidget {
 }
 
 class _FormatPickerSheetState extends State<FormatPickerSheet> {
-  late final List<FormatOption> _options = FormatMapper.defaultOptions();
+  late final List<FormatOption> _options =
+      FormatMapper.optionsForSite(widget.task.site);
   late String _formatId = _options.first.id;
   late bool _subs = widget.task.downloadSubtitles;
   late bool _thumb = widget.task.downloadThumbnail;

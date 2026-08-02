@@ -8,4 +8,13 @@ void main() {
     expect(opts.firstWhere((e) => e.id == 'best').formatSelector, 'bv*+ba/b');
     expect(opts.firstWhere((e) => e.id == 'audio').formatSelector, 'ba/b');
   });
+
+  test('douyin uses progressive best selector', () {
+    final opts = FormatMapper.optionsForSite('douyin');
+    expect(opts.firstWhere((e) => e.id == 'best').formatSelector, 'b');
+    expect(
+      FormatMapper.selectorFor(site: 'douyin', formatId: 'best'),
+      'b',
+    );
+  });
 }

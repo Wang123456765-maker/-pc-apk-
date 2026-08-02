@@ -5,6 +5,7 @@ import 'engine_paths.dart';
 import 'format_mapper.dart';
 import 'process_runner.dart';
 import 'progress_parser.dart';
+import 'site_detector.dart';
 
 class YtDlpAdapter {
   YtDlpAdapter({
@@ -29,6 +30,7 @@ class YtDlpAdapter {
   Future<ParseResult> parse(String url, {String? cookiePath}) async {
     await _paths.ensureReady();
     final args = <String>['-J', '--no-playlist'];
+    _appendSiteArgs(args, url);
     if (cookiePath != null && cookiePath.isNotEmpty) {
       args.addAll(['--cookies', cookiePath]);
     }
@@ -59,9 +61,8 @@ class YtDlpAdapter {
         heights.add(f['height'] as int);
       }
     }
-    final options = heights.isEmpty
-        ? FormatMapper.defaultOptions()
-        : FormatMapper.fromHeightHints(heights);
+    final site = SiteDetector.detect(url);
+    final options = FormatMapper.optionsForSite(site, heights: heights);
     final hasSubtitles =
         (map['subtitles'] is Map && (map['subtitles'] as Map).isNotEmpty) ||
             (map['automatic_captions'] is Map &&
@@ -97,6 +98,7 @@ class YtDlpAdapter {
       _paths.ffmpeg,
       '--no-playlist',
     ];
+    _appendSiteArgs(args, url);
     if (subtitles) {
       args.addAll(['--write-subs', '--write-auto-subs']);
     }
@@ -146,5 +148,16 @@ class YtDlpAdapter {
     if (current == null) return;
     if (pid != null && current.pid != pid) return;
     await current.kill();
+  }
+
+  void _appendSiteArgs(List<String> args, String url) {
+    if (SiteDetector.detect(url) != 'douyin') return;
+    // Helps Douyin extractor behave closer to a mobile/web client.
+    args.addAll([
+      '--add-header',
+      'Referer:https://www.douyin.com/',
+      '--add-header',
+      'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    ]);
   }
 }

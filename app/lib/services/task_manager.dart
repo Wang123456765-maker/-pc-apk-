@@ -9,6 +9,7 @@ import '../data/task_repository.dart';
 import '../engine/engine_paths.dart';
 import '../engine/error_mapper.dart';
 import '../engine/format_mapper.dart';
+import '../engine/link_extractor.dart';
 import '../engine/site_detector.dart';
 import '../engine/yt_dlp_adapter.dart';
 import '../models/app_settings.dart';
@@ -70,14 +71,16 @@ class TaskManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns rejected (invalid) URL strings.
+  /// Returns rejected (invalid) lines that contain no extractable URL.
   Future<List<String>> submitUrls(List<String> rawLines) async {
     final rejected = <String>[];
     for (final line in rawLines) {
-      final url = line.trim();
-      if (url.isEmpty) continue;
-      if (!SiteDetector.isValidUrl(url)) {
-        rejected.add(url);
+      final trimmed = line.trim();
+      if (trimmed.isEmpty) continue;
+      // Douyin share text often embeds https://v.douyin.com/... in a sentence.
+      final url = LinkExtractor.extract(trimmed);
+      if (url == null || !SiteDetector.isValidUrl(url)) {
+        rejected.add(trimmed);
         continue;
       }
       final now = DateTime.now().toUtc();
@@ -237,10 +240,10 @@ class TaskManager extends ChangeNotifier {
     ));
     task = _byId(id)!;
 
-    final options = FormatMapper.defaultOptions();
-    final matched = options.where((o) => o.id == task!.selectedFormat);
-    final formatSelector =
-        matched.isEmpty ? 'bv*+ba/b' : matched.first.formatSelector;
+    final formatSelector = FormatMapper.selectorFor(
+      site: task.site,
+      formatId: task.selectedFormat,
+    );
 
     String? completedPath;
     try {

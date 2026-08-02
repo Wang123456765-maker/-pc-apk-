@@ -108,8 +108,16 @@ class _SettingsPageState extends State<SettingsPage> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Cookie 文件'),
-            subtitle: Text(s.cookieFilePath ?? '未导入'),
+            subtitle: Text(
+              s.cookieFilePath ??
+                  '未导入（下载抖音强烈建议导入已登录 douyin.com 的 Netscape Cookie）',
+            ),
           ),
+          Text(
+            '抖音：浏览器登录 www.douyin.com → 用扩展导出 cookies.txt → 点下方导入。',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [

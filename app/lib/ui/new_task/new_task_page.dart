@@ -110,7 +110,9 @@ class _NewTaskPageState extends State<NewTaskPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('每行粘贴一个视频链接'),
+                const Text(
+                  '每行一个链接。抖音可直接粘贴分享文案（含 v.douyin.com），建议在设置导入 Cookie。',
+                ),
                 const SizedBox(height: 8),
                 Expanded(
                   child: TextField(
